@@ -15,6 +15,7 @@ let cardTitle;
 let fullImageName;
 let fameRewardValue;
 let coinRewardValue;
+let masterBuilderRemovesTile = null;
 
 // History of played cards
 
@@ -28,6 +29,7 @@ const actionTitleElement = document.getElementById('actionTitleText');
 
 const actionTypeElement = document.getElementById('actionType');
 const actionImgElement = document.getElementById('actionImage');
+const masterBuilderTileElement = document.getElementById('tileRemovalPreview')
 
 const coinRewardElement = document.getElementById('coinReward');
 const fameRewardElement = document.getElementById('fameReward');
@@ -66,10 +68,8 @@ function start() {
 
 async function init() {
     try {
-        const response = await fetch('actionSets.json');
-        const actionSetData = await response.json();
 
-        actionSets = actionSetData;
+        actionSets = await loadActionSets();
         shuffleIndexes(actionSets.length);
 
         actionTypeRefIdx = actionIdxOrder[0];
@@ -79,8 +79,20 @@ async function init() {
 
         createView()
 
-    } catch (err) { }
+    } catch (err) {
+        console.error("Initialization failed:", err);
+    }
 };
+
+async function loadActionSets() {
+    const response = await fetch('actionSets.json');
+
+    if (!response.ok) {
+        throw new Error(`HTTP error: ${response.status}`);
+    }
+
+    return await response.json()
+}
 
 function shuffleIndexes(length) {
     actionIdxOrder = []
@@ -94,6 +106,8 @@ function shuffleIndexes(length) {
         const j = Math.floor(Math.random() * (i + 1));
         [actionIdxOrder[i], actionIdxOrder[j]] = [actionIdxOrder[j], actionIdxOrder[i]];
     }
+
+    actionIdxOrder = [4, 7, 3, 10, 5, 8, 2, 6, 11, 12, 1, 9]
 };
 
 function createView() {
@@ -103,14 +117,18 @@ function createView() {
 };
 
 function nextAction() {
+    masterBuilderTileElement.src = '';
 
     const historyObj = {
         count: playedActions.length + 1,
         imgName: fullImageName,
         coinRewardValue: coinRewardValue,
         fameRewardValue: fameRewardValue,
-        difficulty: difficulty
+        difficulty: difficulty,
     }
+
+    masterBuilderRemovesTile = null;
+
 
     playedActions.push(historyObj);
     actionIdxOrder.shift();
@@ -148,7 +166,7 @@ function setViewElements() {
     } else {
         historyClockElement.style.display = 'block';
     };
-    
+
     fameRewardElement.classList.add(difficulty);
     coinRewardElement.classList.add(difficulty)
 }
@@ -157,7 +175,7 @@ function getActionData() {
     // card 1 reveals the action type to play in this automa turn
     // card 2 reveals the specific action variant of this action type
     const actionProperties = actionSets[actionTypeRefIdx].action.properties
-    const type = actionSets[actionTypeRefIdx].action.properties.actionType
+    const type = actionProperties.actionType
 
     // The second card takes that type and saves its value as 'value' variable
     const value = actionSets[actionValueRefIdx].actionValues.properties[type];
@@ -165,12 +183,30 @@ function getActionData() {
     fameRewardValue = actionProperties.fameReward[difficulty];
     coinRewardValue = actionProperties.coinReward[difficulty]
 
-
     fullImageName = `${type}_${value}`;
 
-    cardTitle = getAreaTitle(type);
+    if (value === 'MasterBuilder') {
+        setTileRemoval()
+    }
 
+    cardTitle = getAreaTitle(type);
 };
+
+function setTileRemoval() {
+    let referenceActionForTileRemoval = null;
+    let tileSelection = null;
+
+    if (actionIdxOrder.length < 4) {
+        shuffleIndexes(actionSets.length);
+        referenceActionForTileRemoval = actionSets[actionIdxOrder[1]];
+        actionIdxOrder.shift();
+    } else {
+        referenceActionForTileRemoval = actionSets[actionIdxOrder[2]]
+        actionIdxOrder = actionIdxOrder.slice(2);
+    }
+
+    masterBuilderRemovesTile = referenceActionForTileRemoval.actionValues.properties.provinceTileRemoval;
+}
 
 function renderCard() {
     actionTitleElement.innerHTML = cardTitle.toUpperCase();
@@ -183,19 +219,23 @@ function renderCard() {
 }
 
 function changeImage() {
-// Animation entfernen
-  actionImgElement.classList.remove("animate-zoom");
+    // Animation entfernen
+    actionImgElement.classList.remove("animate-zoom");
 
-  // Source-Attribut entfernen
-  actionImgElement.removeAttribute('src');
+    // Source-Attribut entfernen
+    actionImgElement.removeAttribute('src');
 
-  // Neue Bildquelle hinzufügen
-  actionImgElement.setAttribute('src', `assets/actionIcons/${fullImageName}.png`);
+    // Neue Bildquelle hinzufügen
+    actionImgElement.setAttribute('src', `assets/actionIcons/${fullImageName}.png`);
 
-  // Nächsten Frame abwarten
-  requestAnimationFrame(() => {
-    actionImgElement.classList.add("animate-zoom");
-  });
+    // Nächsten Frame abwarten
+    requestAnimationFrame(() => {
+        actionImgElement.classList.add("animate-zoom");
+    });
+
+    if (masterBuilderRemovesTile) {
+        masterBuilderTileElement.src = `assets/actionIcons/provinceTileRemoval_${masterBuilderRemovesTile}.png`
+    }
 }
 
 function renderHistory() {

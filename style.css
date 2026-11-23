@@ -41,7 +41,7 @@ button {
 }
 
 button:hover {
-    color: rgba(0,0,0,0.6)
+    color: rgba(0, 0, 0, 0.6)
 }
 
 .footer {
@@ -143,7 +143,7 @@ button:hover {
 }
 
 .animate-zoom {
-    animation: zoomIn 600ms ease-out forwards;
+    animation: zoomIn 400ms ease-out forwards;
 }
 
 @keyframes zoomIn {
@@ -153,6 +153,28 @@ button:hover {
 
     to {
         transform: scale(1);
+    }
+}
+
+.tileRemovalPreview {
+    position: absolute;
+    top: 0;
+    transform: translate(25%, 10%);
+    max-width: 50%;
+    z-index: 1;
+    background-color: rgb(238, 190, 145);
+    border: 1px solid green;
+    opacity: 0;
+    animation: opacity 600ms forwards
+}
+
+@keyframes opacity {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
     }
 }
 
@@ -218,6 +240,13 @@ button:hover {
     width: 150px;
     max-height: 80%;
     object-fit: contain;
+}
+
+.history-list .removedTile {
+    color: white;
+    background-color: green;
+    border-radius: 25px;
+    width: fit-content;
 }
 
 .history-list .block {
