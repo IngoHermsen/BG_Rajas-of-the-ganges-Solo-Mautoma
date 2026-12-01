@@ -106,8 +106,6 @@ function shuffleIndexes(length) {
         const j = Math.floor(Math.random() * (i + 1));
         [actionIdxOrder[i], actionIdxOrder[j]] = [actionIdxOrder[j], actionIdxOrder[i]];
     }
-
-    actionIdxOrder = [4, 7, 3, 10, 5, 8, 2, 6, 11, 12, 1, 9]
 };
 
 function createView() {
