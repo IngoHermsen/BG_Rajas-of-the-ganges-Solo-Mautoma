@@ -226,7 +226,7 @@ function changeImage() {
     actionImgElement.removeAttribute('src');
 
     // Neue Bildquelle hinzufügen
-    actionImgElement.setAttribute('src', `assets/actionIcons/${fullImageName}.png`);
+    actionImgElement.setAttribute('src', `assets/actionIcons/${fullImageName}.webp`);
 
     // Nächsten Frame abwarten
     requestAnimationFrame(() => {
@@ -234,7 +234,7 @@ function changeImage() {
     });
 
     if (masterBuilderRemovesTile) {
-        masterBuilderTileElement.src = `assets/actionIcons/provinceTileRemoval_${masterBuilderRemovesTile}.png`
+        masterBuilderTileElement.src = `assets/actionIcons/provinceTileRemoval_${masterBuilderRemovesTile}.webp`
     }
 }
 
@@ -246,14 +246,14 @@ function renderHistory() {
         historyListElement.insertAdjacentHTML('beforeEnd',
             `<div class="entry ${(a.count % 2) == 0 ? 'evenEntry' : ''}">
                         <span class="count">${a.count}</span>
-                        <img src="assets/actionIcons/${a.imgName}.png" alt="${a.imgName}">
+                        <img src="assets/actionIcons/${a.imgName}.webp" alt="${a.imgName}">
                         <div class="entry-rewards">
                             <div class="block">
-                                <img class="icon" src="assets/fame.png" alt="fame-icon">
+                                <img class="icon" src="assets/fame.webp" alt="fame-icon">
                                 <span class="fame-value ${a.difficulty}">${a.fameRewardValue}</span>
                             </div>
                             <div class="block">
-                                <img class="icon" src="assets/coin.png" alt="coin-icon">
+                                <img class="icon" src="assets/coin.webp" alt="coin-icon">
                                 <span class="coin-value ${a.difficulty}">${a.coinRewardValue}</span>
                             </div>
                         </div>
